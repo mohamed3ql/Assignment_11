@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizMaster | Trivia Quiz App</title>
+  <meta name="description" content="QuizMaster - a trivia quiz app built with OOP JavaScript and the Open Trivia DB API." />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-gem" aria-hidden="true"></span>
+      <span class="brand-name">QUIZ<span>MASTER</span></span>
+      <span class="brand-tag">TEST YOUR KNOWLEDGE</span>
+    </div>
+  </header>
+
+  <main class="app-main container">
+
+    <!-- ============ SETUP ============ -->
+    <section id="setupScreen" class="screen is-active">
+      <div class="panel setup-panel">
+        <form id="setupForm" novalidate>
+          <div class="field">
+            <label for="playerName" class="field-label"><span class="ico">&#9670;</span> Player Name</label>
+            <input type="text" id="playerName" class="field-input" placeholder="Enter your name" maxlength="20" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="category" class="field-label"><span class="ico">&#9776;</span> Select Arena</label>
+            <select id="category" class="field-input field-select">
+              <option value="">Random Category</option>
+            </select>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="field">
+                <label for="difficulty" class="field-label"><span class="ico">&#9881;</span> Difficulty Level</label>
+                <select id="difficulty" class="field-input field-select">
+                  <option value="">Any Difficulty</option>
+                  <option value="easy" selected>Easy Mode</option>
+                  <option value="medium">Medium Mode</option>
+                  <option value="hard">Hard Mode</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="field">
+                <label for="type" class="field-label"><span class="ico">&#63;</span> Question Type</label>
+                <select id="type" class="field-input field-select">
+                  <option value="">Mixed</option>
+                  <option value="multiple">Multiple Choice</option>
+                  <option value="boolean">True / False</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="amount" class="field-label"><span class="ico">&#9889;</span> Number Of Rounds</label>
+            <input type="number" id="amount" class="field-input" value="10" min="5" max="20" step="1" />
+            <p class="field-hint">More rounds = More XP potential!</p>
+          </div>
+
+          <button type="submit" class="btn-start" id="startBtn">
+            <span class="play-tri" aria-hidden="true"></span> Start Game
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ LOADING ============ -->
+    <section id="loadingScreen" class="screen">
+      <div class="panel loading-panel">
+        <div class="loader-ring" aria-hidden="true"></div>
+        <h2 class="loading-title">Loading your questions</h2>
+        <p class="loading-text" id="loadingText">Talking to the trivia server...</p>
+      </div>
+    </section>
+
+    <!-- ============ ERROR ============ -->
+    <section id="errorScreen" class="screen">
+      <div class="panel loading-panel">
+        <div class="error-mark" aria-hidden="true">!</div>
+        <h2 class="loading-title">We could not start that game</h2>
+        <p class="loading-text" id="errorText">Something went wrong.</p>
+        <button type="button" class="btn-start btn-ghost" id="backBtn">Back to setup</button>
+      </div>
+    </section>
+
+    <!-- ============ QUIZ ============ -->
+    <section id="quizScreen" class="screen">
+      <div class="panel quiz-panel">
+        <div class="progress-head">
+          <span class="progress-label"><span class="ico">&#9889;</span> Progress</span>
+          <span class="progress-count" id="roundLabel">Round 1/10</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="meta-row">
+          <span class="chip" id="chipCategory">Category</span>
+          <span class="chip chip-green" id="chipDifficulty">Easy</span>
+          <span class="chip chip-cyan" id="chipTimer">15 s</span>
+          <span class="chip chip-pink" id="chipIndex">1/10</span>
+        </div>
+
+        <div class="question-card">
+          <h2 class="question-text" id="questionText">Question</h2>
+        </div>
+
+        <div class="timer-track" aria-hidden="true"><div class="timer-fill" id="timerFill"></div></div>
+
+        <div class="answers" id="answers"></div>
+        <p class="key-hint">Press <kbd>1</kbd>-<kbd>4</kbd> to select</p>
+
+        <div class="score-strip">
+          <div class="score-box">
+            <span class="score-label">Score</span>
+            <strong class="score-value" id="scoreValue">0</strong>
+          </div>
+          <div class="score-box">
+            <span class="score-label">Correct</span>
+            <strong class="score-value" id="correctValue">0</strong>
+          </div>
+          <div class="score-box">
+            <span class="score-label">Player</span>
+            <strong class="score-value score-name" id="playerLabel">Player</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULT ============ -->
+    <section id="resultScreen" class="screen">
+      <div class="panel result-panel">
+        <p class="result-kicker">Game Over</p>
+        <h2 class="result-title" id="resultTitle">Nice run!</h2>
+        <div class="result-score"><span id="finalScore">0</span><small>/ <span id="finalTotal">10</span></small></div>
+        <div class="result-stats">
+          <div><strong id="finalAccuracy">0%</strong><span>Accuracy</span></div>
+          <div><strong id="finalCorrect">0</strong><span>Correct</span></div>
+          <div><strong id="finalWrong">0</strong><span>Wrong</span></div>
+        </div>
+        <div class="review" id="review"></div>
+        <button type="button" class="btn-start" id="againBtn"><span class="play-tri" aria-hidden="true"></span> Play Again</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>QuizMaster &middot; questions from the Open Trivia DB &middot; built with OOP JavaScript</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
